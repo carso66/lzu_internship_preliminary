@@ -1,0 +1,28 @@
+React 版工程目录说明（12 月按要求由 Vue 3 改写为 React 19，功能与验收项不变）
+
+frontend/
+├── index.html            # 唯一页面壳：只有 <div id="root"> 和入口脚本
+├── package.json          # 脚本命令与依赖清单（react / react-dom / vite）
+├── package-lock.json     # 依赖锁定文件（自动生成）
+├── vite.config.js        # Vite 构建配置，启用 @vitejs/plugin-react
+├── mock/                 # 数据服务（题目自带，未改动）
+└── src/
+    ├── main.jsx          # 总入口：createRoot 把 <App/> 挂到 #root
+    ├── App.jsx           # 根组件：商品/订单数据、搜索、筛选、上下架、提示条
+    ├── App.css           # 顶部搜索区、提示条样式
+    ├── style.css         # 全局样式（body 字体等）
+    ├── constants.js      # 商品分类常量（全站唯一来源）
+    ├── api/client.js     # 统一封装 fetch：剥壳、错误转成 message、换地址只改 BASE_URL
+    ├── utils/money.js    # 元↔分换算（金额全程只在“分”上运算）
+    └── components/
+        ├── ProductList.jsx/.css  # 商品卡片网格：加载/空态/上下架按钮，内嵌购买面板
+        ├── PublishForm.jsx/.css  # 发布表单：四个字段校验 + 提交 + 成功/失败提示
+        ├── BuyPanel.jsx/.css     # 购买面板：数量输入 + 合计金额 + 下单
+        └── OrderList.jsx/.css    # 订单表格：状态徽标 + 空态
+
+说明：
+1. 本项目是单页应用，没有 pages/ 路由目录；组件间通过父组件传下来的回调通信
+   （如 onToggle / onOrdered），没有用全局状态库。
+2. 运行要开两个终端：终端一 node mock/server.mjs（端口 3001，不能关）；
+   终端二 npm install 然后 npm run dev，打开 http://localhost:5173。
+3. mock/ 从头到尾没有改动过；node_modules/ 与 dist/ 是依赖和构建产物，不提交。
