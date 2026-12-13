@@ -1,5 +1,7 @@
 # 设计说明（DESIGN）
 
+> 12 月按老师要求把 Vue 3 改写为 React 19，本文文件名与状态写法已同步更新，分析结论不变。
+
 ---
 
 ## 1. 我做到了哪一步
@@ -38,18 +40,18 @@
 | `api/client.js` | 发请求、剥 `{code,message,data}` 壳、`code!==0` 就 `throw` | 换地址只改一处；组件层永远只拿到干净业务数据 |
 | `utils/money.js` | `fenToYuan` / `yuanToFen` | 金额口径最容易写歪，必须只有一份 |
 | `constants.js` | `CATEGORIES` | 两个下拉都要用它，写两份以后加分类必漏一处 |
-| `App.vue` | **唯一持有数据的地方** | 见下面的流向 |
-| `ProductList.vue` | 渲染 + 转告事件，自己不判断 | 它不拥有 `products`，没权改 |
-| `BuyPanel.vue` | 每张卡片的下单行 | 数量和按钮状态每张卡独立，不拆就 24 个商品共用一个 `quantity` |
-| `PublishForm.vue` | 发布 + 本地校验 | 校验规则和字段绑死 |
-| `OrderList.vue` | 订单表格，纯展示 | 只有 `defineProps`，一个 `emit` 都没有 |
+| `App.jsx` | **唯一持有数据的地方** | 见下面的流向 |
+| `ProductList.jsx` | 渲染 + 转告回调，自己不判断 | 它不拥有 `products`，没权改 |
+| `BuyPanel.jsx` | 每张卡片的下单行 | 数量和按钮状态每张卡独立，不拆就 24 个商品共用一个 `quantity` |
+| `PublishForm.jsx` | 发布 + 本地校验 | 校验规则和字段绑死 |
+| `OrderList.jsx` | 订单表格，纯展示 | 只接 `orders` 一个 prop，一个回调都没有 |
 
 数据的流向是**谁拥有数据，谁负责更新**：`BuyPanel → ProductList → App`，`App` 下面的组件没有一处自己调过 `api.listProducts()`。这条不是我设计的，是被第 6 节那个 bug 逼出来的。
 
 **再加「退款」和「优惠券」，哪里最先乱？**
 
 - **优惠券 → 金额计算散在三个地方**：`PublishForm` 的 `yuanToFen`、`BuyPanel` 的 `totalFen = price × quantity`、`OrderList` 的 `fenToYuan(totalAmount)`。真正的风险不是"要改三处"，而是前端算的必须和服务器一模一样 —— 前端减 5 元、服务器减 3 元，用户看到预估 ¥12.00 实际扣 ¥14.00。这种不一致比报错难查，因为它不崩，只是数字不对。
-- **退款 → 订单状态写死在展示组件里**。`OrderList.vue` 里是一张 `const STATUS_TEXT = { created: '待支付', paid: '已支付' }`，加 `refunding` 要改它。更麻烦的是 `OrderList` 现在一个 `emit` 都没有，是纯展示组件，加"申请退款"按钮等于要把它从"只进不出"改成"能往上发事件"。
+- **退款 → 订单状态写死在展示组件里**。`OrderList.jsx` 里是一张 `const STATUS_TEXT = { created: '待支付', paid: '已支付' }`，加 `refunding` 要改它。更麻烦的是 `OrderList` 现在一个回调都不接，是纯展示组件，加"申请退款"按钮等于要给它再加一个往上发事件的回调 prop。
 
 ---
 
@@ -59,14 +61,14 @@
 
 ```
 卡片数量框输入 "3"
-  → computed valid：/^\d+$/ 且 >0 ？
+  → 派生变量 valid：/^\d+$/ 且 >0 ？（每次渲染重算）
       ✗ 红字「购买数量必须是正整数」，合计显示 —，一个请求都不发
       ✓ totalFen = 199 × 3 = 597 分 → 显示 ¥5.97
   → 点「购买」：submitting=true，按钮禁用变「提交中…」
-      （此刻再点第二下，if (submitting.value) return 直接忽略）
+      （此刻再点第二下，if (submitting) return 直接忽略）
   → POST /api/orders { productId: 6, quantity: 3 }   ← 数字 3，不是字符串 "3"
   → 201：数量重置回 '1'（不重置用户以为没点上，再点就重复下单）
-      → emit('ordered', {orderNo}) → ProductList 原样往上转一层
+      → onOrdered({orderNo}) → ProductList 原样往上传一层
       → App：notice = 订单号 → await Promise.all([search(), loadOrders()]) 并发
   → 409：client.js 把后端 message 原样 throw → 红字「库存不足」
       → finally submitting=false（失败也要解禁）
@@ -82,7 +84,7 @@
 
 - **可以选**：A `BuyPanel` 自己显示绿字 / B 订单号带到 `App`，由 `App` 显示
 - **我选 B**
-- **因为**：下单成功必须重拉列表，重拉让 `loading=true`，`ProductList` 的 `v-if="loading"` 分支成立，**整个列表被销毁重建**，卡片里的本地状态活不过那一瞬。`App` 永远不销毁。
+- **因为**：下单成功必须重拉列表，重拉让 `loading=true`，`ProductList` 换成加载分支，**整个列表被卸载重建**，卡片里的本地状态活不过那一瞬。`App` 永远不卸载。
 - **代价是**：事件链多穿一层，`ProductList` 纯粹在转告，看着有点绕。
 
 ### 取舍二：本地校验只判格式，库存够不够交给服务器
@@ -99,23 +101,23 @@
 ## 6. 我卡得最久的一个问题
 
 - **现象**：点「购买」，库存确实减了、订单确实生成了，但界面上那句「下单成功，订单号 SO…」不出来。而失败的红色提示一直好好的。
-- **我一开始以为**：CSS 颜色不对，或者 `emit` 没触发。两个都是猜，没有一个先验证过。
+- **我一开始以为**：CSS 颜色不对，或者回调没触发。两个都是猜，没有一个先验证过。
 - **试过什么**：
   1. **先 grep 了一遍文件，确认代码到底在不在。** 结果 `success` 这个标识符一个都没有 —— 问题根本不是"代码坏了"，是之前 AI 平台给的改动**压根没落进文件**。这一步我该一开始就做。
   2. 补上之后还是不出现。这次代码确实在文件里，所以是行为问题。
   3. 拿"红字能看到、绿字不能"这个差异当线索去查。这个差异不是我主动发现的，是对比失败路径时冒出来的，回头看它本来就是破案钥匙。
 - **最后靠什么定位的**：**看 mock server 的控制台日志，不是看前端。** 日志里每次 `POST /api/orders -> 201` 后面紧跟一次 `GET /api/products`，这才反应过来是我自己在成功后调了 `search()`。
-- **真正的原因**：**`v-if` 是销毁，不是隐藏。** `loading` 变 true → 整个列表（包括每个 `BuyPanel`）被卸载销毁 → 卡片里的 `success` ref 跟着没了，刚赋的值活不过这一瞬。三个现象一次全解释通：
+- **真正的原因**：**条件渲染是卸载，不是隐藏。** `loading` 变 true → 整个列表（包括每个 `BuyPanel`）被卸载 → 卡片里的 `success` state 跟着没了，刚赋的值活不过这一瞬。三个现象一次全解释通：
 
   | 情况 | 会不会重拉列表 | 组件会不会销毁 | 提示能不能看到 |
   |---|---|---|---|
   | 下单成功 | 会 | 会 | ❌ |
   | 下单失败 | 不会 | 不会 | ✅ 红字正常 |
-  | 发布成功 | 会，但表单不在 `v-if` 分支里 | 不会 | ✅ 绿字正常 |
+  | 发布成功 | 会，但表单不在卸载分支里 | 不会 | ✅ 绿字正常 |
 
-- **修的方式**：提示移到 `App.vue` 的 `notice`，`orderNo` 通过事件带上去。原则是**谁不会被卸载，提示就放谁身上**。
+- **修的方式**：提示移到 `App` 的 `notice`，`orderNo` 通过回调带上去。原则是**谁不会被卸载，提示就放谁身上**。
 
-（另一个低级错误：`<style scoped>` 我贴进 `<template>` 一次、贴进 `<script setup>` 一次，同一个错犯了两次。后来每次改完跑一遍 `npx vite build` 当语法检查，十几秒就能抓出来。）
+（用 Vue 时还犯过一个低级错误：`<style scoped>` 我贴进 `<template>` 一次、贴进 `<script setup>` 一次，同一个错犯了两次。后来每次改完跑一遍 `npx vite build` 当语法检查，十几秒就能抓出来。）
 
 ---
 

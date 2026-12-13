@@ -1,0 +1,100 @@
+/* React 没有 scoped，所有选择器统一挂在 .product-list-root 根容器下面，
+   和 OrderList 里同名的 .state/.title/.badge 就不会互相污染 */
+
+/* "加载中"和"没找到"这类状态文字 */
+.product-list-root .state {
+  color: #999;
+  padding: 20px 0;
+}
+
+/* 商品列表的整体布局：自动换行的网格，每个卡片至少 280px 宽 */
+.product-list-root .product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+}
+
+/* 单个商品卡片：白底 + 灰色边框 + 圆角 */
+.product-list-root .product-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fff;
+}
+
+/* 卡片头部：标题和徽标同一行，左右两端对齐 */
+.product-list-root .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* 标题：允许任意位置换行，超长也不撑破卡片 */
+.product-list-root .title {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* 状态徽标：小圆角标签 */
+.product-list-root .badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* 在售：浅绿底 + 深绿字 */
+.product-list-root .badge.on {
+  background: #e6f7e6;
+  color: #2d7a2d;
+}
+/* 已下架：浅灰底 + 深灰字 */
+.product-list-root .badge.off {
+  background: #f0f0f0;
+  color: #999;
+}
+
+/* 价格：大号红色加粗 */
+.product-list-root .price {
+  font-size: 20px;
+  font-weight: bold;
+  color: #e4393c;
+  margin: 8px 0;
+}
+
+/* 库存、分类、缺货提示：横排，间距 12px */
+.product-list-root .meta {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  color: #666;
+  margin: 4px 0;
+}
+.product-list-root .out-of-stock {
+  color: #e4393c;
+  font-weight: bold;
+}
+
+/* 卖家：小号灰色 */
+.product-list-root .seller {
+  font-size: 12px;
+  color: #999;
+  margin: 4px 0 0;
+}
+
+.product-list-root .actions {
+  margin-top: 12px;
+}
+.product-list-root .actions button {
+  padding: 6px 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.product-list-root .actions button:hover {
+  background: #f5f5f5;
+}

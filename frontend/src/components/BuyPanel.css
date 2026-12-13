@@ -1,0 +1,61 @@
+/* React 没有 scoped，所有选择器统一挂在 .buy 根容器下面做隔离 */
+
+/* 一横行：数量、合计、按钮；放不下就换行 */
+.buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e0e0e0; /* 和上面的商品信息隔开，但不抢视觉 */
+}
+
+.buy .qty-label {
+  font-size: 13px;
+  color: #666;
+}
+
+/* 数量框很窄就够，别让它把卡片撑开 */
+.buy .qty {
+  width: 56px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* 合计：金额一律红色加粗，和卡片主价格同色系 */
+.buy .total {
+  font-size: 14px;
+  font-weight: bold;
+  color: #e4393c;
+}
+
+.buy .buy-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+.buy .buy-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+/* 提交中要看起来点不动 */
+.buy .buy-btn:disabled {
+  color: #999;
+  background: #f0f0f0;
+  cursor: not-allowed;
+}
+
+/* 错误提示独占一行，红字小号 */
+.buy .buy-error {
+  flex-basis: 100%; /* 强制换行，不被挤在按钮右边 */
+  margin: 0;
+  font-size: 12px;
+  color: #e4393c;
+}

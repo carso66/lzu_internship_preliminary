@@ -1,0 +1,100 @@
+/* React 没有 scoped，所有选择器统一挂在 .publish-form 根容器下面做隔离 */
+
+/* 表单外框，和商品卡片的风格保持一致 */
+.publish-form {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+.publish-form .form-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+/* 每个字段一整块，纵向排列，错误信息自然落在输入框下面 */
+.publish-form .field {
+  margin-bottom: 12px;
+}
+
+/* label 独占一行 */
+.publish-form .field label {
+  display: block;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+/* 输入框、下拉框、多行文本框统一外观，和顶部筛选区一致 */
+.publish-form .field input,
+.publish-form .field select,
+.publish-form .field textarea {
+  width: 100%;
+  padding: 0 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* 单行控件固定 32px 高；textarea 用 padding 撑高度 */
+.publish-form .field input,
+.publish-form .field select {
+  height: 32px;
+}
+
+.publish-form .field textarea {
+  padding: 6px 8px;
+  font-family: inherit; /* 不继承的话 textarea 默认是等宽字体 */
+  resize: vertical;     /* 只允许纵向拉伸，防止横向拖拽撑破布局 */
+}
+
+/* 字段级错误：小号红字，紧贴输入框下方 */
+.publish-form .field-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #e4393c;
+}
+
+/* 表单顶部整体错误：加个浅红底，比字段错误更显眼 */
+.publish-form .form-error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fdecec;
+  color: #e4393c;
+  font-size: 13px;
+}
+
+/* 发布成功的行内提示：尺寸和 .form-error 完全一样，只换配色 */
+.publish-form .form-success {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #e6f7e6;   /* 淡绿底，和商品卡片的「在售」徽标同色 */
+  color: #2d7a2d;        /* 深绿字，同上 */
+  font-size: 13px;
+}
+
+.publish-form .submit-btn {
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.publish-form .submit-btn:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+/* 禁用状态要看起来"点不动"，并去掉手型光标 */
+.publish-form .submit-btn:disabled {
+  color: #999;
+  background: #f0f0f0;
+  cursor: not-allowed;
+}
